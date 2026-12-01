@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import UserAccount from '../../src/components/UserAccount'
+import { User } from '../../src/entities';
 
 describe('UserAccount', () => {
     
     it('should render user\'s name ' , ()=>{
-        const user = {id: 1, name: 'John Doe'};
+        const user: User = {id: 1, name: 'John Doe'};
         render(<UserAccount user={user} />);
         expect(screen.getByText(user.name)).toBeInTheDocument();
     })
