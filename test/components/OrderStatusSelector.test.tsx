@@ -5,18 +5,21 @@ import userEvent from '@testing-library/user-event';
 
 describe('OrderStatusSelector', () => {
   const renderComponent = () => {
-    render(
-      <Theme>
-        <OrderStatusSelector onChange={vi.fn()} />
-      </Theme>
-    );
+  const onChange = vi.fn();
 
-    return {
-      user: userEvent.setup(),
-      button: screen.getByRole('combobox'),
-      getOptions: () => screen.findAllByRole('option'),
-    };
+  render(
+    <Theme>
+      <OrderStatusSelector onChange={onChange} />
+    </Theme>
+  );
+
+  return {
+    user: userEvent.setup(),
+    button: screen.getByRole('combobox'),
+    getOptions: () => screen.findAllByRole('option'),
+    onChange,
   };
+};
 
   it('should render New as the default value', () => {
     const { button } = renderComponent();
@@ -34,4 +37,22 @@ describe('OrderStatusSelector', () => {
 
     expect(optionValues).toEqual(['New', 'Processed', 'Fulfilled']);
   });
+
+it.each([
+  { label: 'Processed', value: 'processed' },
+  { label: 'Fulfilled', value: 'fulfilled' },
+])('should call onChange when $label is selected', async ({ label, value }) => {
+  const { user, button, onChange } = renderComponent();
+
+  await user.click(button);
+
+  const option = await screen.findByRole('option', {
+    name: label,
+  });
+
+  await user.click(option);
+
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith(value);
+});
 });
