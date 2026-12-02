@@ -14,12 +14,23 @@ describe('OrderStatusSelector', () => {
         )
 
         const button = screen.getByRole('combobox');
-        await userEvent.click(button);
         expect(button).toHaveTextContent(/new/i);
+    });
+
+    it('should render the correct status options', async () => {
+        render(
+            <>
+            <Theme>
+            <OrderStatusSelector onChange={vi.fn()} />
+            </Theme>
+            </>
+        )
+
+        const button = screen.getByRole('combobox');
+        await userEvent.click(button);
 
         const options = screen.getAllByRole('option');
         const optionValues = options.map(option => option.textContent);
         expect(optionValues).toEqual(['New', 'Processed', 'Fulfilled']);
-
     })
 })
