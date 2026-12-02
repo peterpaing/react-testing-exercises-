@@ -1,36 +1,37 @@
-import {render, screen} from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import OrderStatusSelector from '../../src/components/OrderStatusSelector';
-import {Theme} from '@radix-ui/themes';
+import { Theme } from '@radix-ui/themes';
 import userEvent from '@testing-library/user-event';
 
 describe('OrderStatusSelector', () => {
-    it('should render new as default value', async () => {
-        render(
-            <>
-            <Theme>
-            <OrderStatusSelector onChange={vi.fn()} />
-            </Theme>
-            </>
-        )
+  const renderComponent = () => {
+    render(
+      <Theme>
+        <OrderStatusSelector onChange={vi.fn()} />
+      </Theme>
+    );
 
-        const button = screen.getByRole('combobox');
-        expect(button).toHaveTextContent(/new/i);
-    });
+    return {
+      user: userEvent.setup(),
+      button: screen.getByRole('combobox'),
+      getOptions: () => screen.findAllByRole('option'),
+    };
+  };
 
-    it('should render the correct status options', async () => {
-        render(
-            <>
-            <Theme>
-            <OrderStatusSelector onChange={vi.fn()} />
-            </Theme>
-            </>
-        )
+  it('should render New as the default value', () => {
+    const { button } = renderComponent();
 
-        const button = screen.getByRole('combobox');
-        await userEvent.click(button);
+    expect(button).toHaveTextContent(/new/i);
+  });
 
-        const options = screen.getAllByRole('option');
-        const optionValues = options.map(option => option.textContent);
-        expect(optionValues).toEqual(['New', 'Processed', 'Fulfilled']);
-    })
-})
+  it('should render the correct status options', async () => {
+    const { user, button, getOptions } = renderComponent();
+
+    await user.click(button);
+
+    const options = await getOptions();
+    const optionValues = options.map(option => option.textContent);
+
+    expect(optionValues).toEqual(['New', 'Processed', 'Fulfilled']);
+  });
+});
