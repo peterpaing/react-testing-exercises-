@@ -1,4 +1,5 @@
 import {http , HttpResponse} from 'msw';
+import {productsData} from './productsData';
 
 export const handlers = [
     http.get('/category', ()=>{
@@ -10,11 +11,13 @@ export const handlers = [
     }),
 
     http.get('/products', ()=>{
-        return HttpResponse.json([
-            {id : 1 , name : 'Laptop' , categoryId : 1},
-            {id : 2 , name : 'T-Shirt' , categoryId : 2},
-            {id : 3 , name : 'Novel' , categoryId : 3}
-        ])
+        return HttpResponse.json(productsData);
+    }),
+
+    http.get('/products/:id', ({params})=>{
+        const id = parseInt(params.id as string);
+        const product = productsData.find((p) => p.id === id);
+        return HttpResponse.json(product);
     })
 ]
 
